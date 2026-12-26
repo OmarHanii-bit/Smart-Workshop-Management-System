@@ -68,9 +68,15 @@ smart-workshop/
 
 You need **Node.js 20+** with npm and a **MongoDB** database (local MongoDB server or a free MongoDB Atlas cluster).
 
-1. **Open the project in VS Code**
-   - `File → Open Folder…` and choose the `smart-workshop` folder (the one containing `package.json`).
-   - Open the integrated terminal with `` Ctrl+` `` (or `Terminal → New Terminal`).
+1. **Open the right folder in VS Code**
+   - `File → Open Folder…` and choose the folder that **directly contains `package.json`** (the repository root — on this machine `C:\smart-workshop`).
+   - Do not open a parent folder or a nested copy: every `npm` command must run where `package.json` lives.
+   - Open the integrated terminal with `` Ctrl+` `` (or `Terminal → New Terminal`) and confirm you are in the right place:
+
+     ```powershell
+     Test-Path .\package.json   # must return True
+     Get-Location
+     ```
 
 2. **Confirm Node and install dependencies**
 
@@ -79,13 +85,15 @@ You need **Node.js 20+** with npm and a **MongoDB** database (local MongoDB serv
    npm install
    ```
 
-3. **Create the backend environment file**
+3. **Create or keep the backend environment file**
 
    ```powershell
-   Copy-Item backend/.env.example backend/.env
+   if (-not (Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
    ```
 
-   Edit `backend/.env`:
+   > Skip the copy if `backend/.env` already exists so you do not overwrite your own `MONGO_URI` or secrets. Edit `backend/.env` and check it contains:
+
+   - `MONGO_URI` — either a local MongoDB (`mongodb://127.0.0.1:27017/smart_workshop`) or your Atlas connection string (`mongodb+srv://<user>:<password>@<cluster>/smart_workshop?retryWrites=true&w=majority`).
 
    - `MONGO_URI` — either a local MongoDB (`mongodb://127.0.0.1:27017/smart_workshop`) or your Atlas connection string (`mongodb+srv://<user>:<password>@<cluster>/smart_workshop?retryWrites=true&w=majority`).
    - `JWT_SECRET` — any long random string. Generate one with:
@@ -235,7 +243,9 @@ The first pass picks the top service from each group; remaining slots (if any) a
 
 The app ships as **one Node web service** — Express serves the SPA, static assets and `/api` on the same origin. Every deployment needs its own `MONGO_URI` and secrets; no public URL is hard-coded in the repository.
 
-### Option A — Render Blueprint (recommended)
+### Option A — Render Blueprint (recommended for a permanent URL)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/OmarHanii-bit/Smart-Workshop-Management-System)
 
 1. **Push this repository to GitHub** (already configured for `OmarHanii-bit/Smart-Workshop-Management-System`).
 2. **Prepare MongoDB Atlas**:
@@ -266,6 +276,21 @@ The app ships as **one Node web service** — Express serves the SPA, static ass
 
 ### Option B — Any Node host (Railway, Fly.io, VPS, etc.)
 
+**Railway (app + database in one project):**
+
+1. Create a Railway project → **Deploy from GitHub repo** → choose `OmarHanii-bit/Smart-Workshop-Management-System`.
+2. Add **+ New → Database → MongoDB** to the same project.
+3. Open the web service → **Variables** and add:
+   - `MONGO_URI` = `${{ MongoDB.MONGO_URL }}` (or copy the MongoDB service's connection URL)
+   - `JWT_SECRET` = a long random string
+   - `STAFF_INVITE_CODE` = your staff sign-up code
+   - `GEMINI_API_KEY` = optional
+4. Open the web service → **Settings → Networking → Generate Domain**.
+5. In the service shell (or from your machine with the Railway `MONGO_URI`), run `npm run seed` once.
+6. Open the generated `https://…up.railway.app` URL.
+
+**Other Node hosts (Fly.io, VPS, etc.):**
+
 - **Build:** `npm ci --omit=dev`
 - **Start:** `npm start` (also declared in `Procfile`)
 - **Health check:** `/api/health`
@@ -273,6 +298,20 @@ The app ships as **one Node web service** — Express serves the SPA, static ass
 - **Environment variables:** `MONGO_URI`, `JWT_SECRET`, `STAFF_INVITE_CODE` (recommended), optional `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_API_BASE_URL`, `JWT_EXPIRES_IN`
 - **Seed once** after the first deploy: `npm run seed` with the production `MONGO_URI`
 - Do not upload `backend/.env` — set variables in the host dashboard
+
+### Option C — Temporary public preview from your machine (no hosting account)
+
+If you need a shareable `https://…` link immediately and do not have hosting credentials yet, keep the server running locally and expose it with a Cloudflare quick tunnel:
+
+```powershell
+# terminal 1 (repo root, package.json present)
+npm start
+
+# terminal 2
+cloudflared tunnel --no-autoupdate --protocol http2 --url http://localhost:4000
+```
+
+Cloudflare prints a public `https://<random>.trycloudflare.com` URL. Requests to that URL reach your local Express server and its API. This is only a temporary preview: the link works while both the local server and tunnel process stay running, and it changes every time you start a new quick tunnel. For a permanent address, use Option A or B.
 
 ### Deployment checklist
 
@@ -348,6 +387,7 @@ All `/api` routes return JSON. Protected routes expect `Authorization: Bearer <t
 
 ## Troubleshooting
 
+- **`ENOENT: no such file or directory, open '…\package.json'`** — you are running `npm` in the wrong folder. Change to the repo root that directly contains `package.json` (`cd C:\smart-workshop` on this machine), then re-run the command. The GitHub repository already has `package.json` at its root; do not create an extra nested folder when extracting a ZIP.
 - **`MONGO_URI is missing`** — create `backend/.env` from `backend/.env.example` and set `MONGO_URI` and `JWT_SECRET`.
 - **`Could not connect to any servers in your MongoDB Atlas cluster`** — your current IP is not whitelisted. Add it under *Atlas → Network Access*, or use a local MongoDB instance. The same applies to your hosting provider's outbound IPs.
 - **`ECONNREFUSED 127.0.0.1:27017`** — local MongoDB is not running. Start the MongoDB service, or switch `MONGO_URI` to Atlas.
