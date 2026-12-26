@@ -4,6 +4,8 @@ A full-stack workshop management platform for **New Care Car Repair Shop**: a pu
 
 Built with **vanilla HTML/CSS/JavaScript** on the front end and **Node.js, Express and MongoDB** on the back end — no build step, no frontend framework. The Express server serves both the SPA and the JSON API, so the whole product deploys as a single Node web service.
 
+**Quick links:** [Execution Guide](EXECUTION_GUIDE.md) · [Run locally](#quick-start-vs-code-terminal) · [Temporary public preview](#live-preview-temporary) · [Permanent deployment](#deployment) · [API overview](#api-overview)
+
 ---
 
 ## Highlights
@@ -40,7 +42,8 @@ Built with **vanilla HTML/CSS/JavaScript** on the front end and **Node.js, Expre
 ## Project structure
 
 ```text
-smart-workshop/
+smart-workshop/                 # Repository root (on this PC: C:\smart-workshop)
+├── EXECUTION_GUIDE.md          # Complete run, preview, deployment and troubleshooting guide
 ├── index.html                  # App shell (LTR, English)
 ├── app.js                      # Full SPA: landing, auth, four workspaces, chat, modals
 ├── style.css                   # Design system, components, responsive rules
@@ -64,79 +67,28 @@ smart-workshop/
 
 ---
 
-## Run it in the VS Code terminal (execution guide)
+## Quick start (VS Code terminal)
 
-You need **Node.js 20+** with npm and a **MongoDB** database (local MongoDB server or a free MongoDB Atlas cluster).
+> Complete instructions — folder setup, environment variables, seeding, public preview, deployment, verification and troubleshooting — are in **[EXECUTION_GUIDE.md](EXECUTION_GUIDE.md)**.
 
-1. **Open the right folder in VS Code**
-   - `File → Open Folder…` and choose the folder that **directly contains `package.json`** (the repository root — on this machine `C:\smart-workshop`).
-   - Do not open a parent folder or a nested copy: every `npm` command must run where `package.json` lives.
-   - Open the integrated terminal with `` Ctrl+` `` (or `Terminal → New Terminal`) and confirm you are in the right place:
+You need **Node.js 20+** with npm and **MongoDB** (local server or MongoDB Atlas).
 
-     ```powershell
-     Test-Path .\package.json   # must return True
-     Get-Location
-     ```
-
-2. **Confirm Node and install dependencies**
+1. Open VS Code on the repository root that **directly contains `package.json`** — on this machine `C:\smart-workshop`. Do not open a parent folder or an extra nested copy.
+2. In the integrated terminal (PowerShell):
 
    ```powershell
-   node -v
+   Test-Path .\package.json   # must return True
    npm install
-   ```
-
-3. **Create or keep the backend environment file**
-
-   ```powershell
    if (-not (Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
-   ```
-
-   > Skip the copy if `backend/.env` already exists so you do not overwrite your own `MONGO_URI` or secrets. Edit `backend/.env` and check it contains:
-
-   - `MONGO_URI` — either a local MongoDB (`mongodb://127.0.0.1:27017/smart_workshop`) or your Atlas connection string (`mongodb+srv://<user>:<password>@<cluster>/smart_workshop?retryWrites=true&w=majority`).
-
-   - `MONGO_URI` — either a local MongoDB (`mongodb://127.0.0.1:27017/smart_workshop`) or your Atlas connection string (`mongodb+srv://<user>:<password>@<cluster>/smart_workshop?retryWrites=true&w=majority`).
-   - `JWT_SECRET` — any long random string. Generate one with:
-
-     ```powershell
-     node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-     ```
-
-   - `STAFF_INVITE_CODE` — change the example value; it is required to self-register Manager or Admin accounts.
-   - `GEMINI_API_KEY` — optional. Leave empty to run the built-in local assistant engine.
-
-   > For **MongoDB Atlas**: open your cluster → **Network Access** → add your current public IP (or `0.0.0.0/0` for a throwaway demo), and make sure the database user in `MONGO_URI` has read/write access.
-
-4. **Seed the demo data** (safe to re-run — the seed is idempotent)
-
-   ```powershell
+   # Edit backend/.env: set MONGO_URI, a long random JWT_SECRET, STAFF_INVITE_CODE and optionally GEMINI_API_KEY
    npm run seed
+   npm start
    ```
 
-   Expected tail of the output:
+3. Open **http://localhost:4000** (or your `PORT` value). Do not open `index.html` directly — the app needs the Express server for static files and `/api`.
+4. Expected seed tail: `Services: 15 | Completed history: 14 | Upcoming: 5`. Optional syntax check: `npm run check`.
 
-   ```text
-   Services: 15 | Completed history: 14 | Upcoming: 5
-   ```
-
-5. **Start the server**
-
-   ```powershell
-   npm start        # production-style start
-   npm run dev      # auto-reload with nodemon
-   ```
-
-6. **Open the app** at **http://localhost:4000** (or your `PORT` value).
-
-   Do not open `index.html` directly — the app needs the Express server for static files and `/api`.
-
-Optional syntax check:
-
-```powershell
-npm run check
-```
-
-> On macOS/Linux the only difference is creating the env file with `cp backend/.env.example backend/.env`.
+> **Existing `backend/.env`:** do not overwrite it — it holds your Atlas URI and secrets and is git-ignored. If MongoDB Atlas is used, add your current public IP under Atlas → **Network Access** (or use a local MongoDB at `mongodb://127.0.0.1:27017/smart_workshop`); otherwise the seed and server connection are refused. See [Troubleshooting](#troubleshooting) and [EXECUTION_GUIDE.md](EXECUTION_GUIDE.md) for fixes.
 
 ### Environment variables
 
@@ -241,7 +193,13 @@ The first pass picks the top service from each group; remaining slots (if any) a
 
 ## Deployment
 
-The app ships as **one Node web service** — Express serves the SPA, static assets and `/api` on the same origin. Every deployment needs its own `MONGO_URI` and secrets; no public URL is hard-coded in the repository.
+The app ships as **one Node web service** — Express serves the SPA, static assets and `/api` on the same origin. Every permanent deployment needs its own `MONGO_URI` and secrets; no production URL is hard-coded in the app.
+
+### Live preview (temporary)
+
+**Current session preview:** <https://red-awards-receptor-compliant.trycloudflare.com>
+
+This Cloudflare quick tunnel forwards to a detached local server on port `4100` and stays available while this PC and its tunnel process are running. It is a shareable public link, **not** permanent cloud hosting: if the PC sleeps or restarts, or the tunnel restarts, the URL stops working or changes. See [EXECUTION_GUIDE.md](EXECUTION_GUIDE.md#5-public-preview-temporary) for checks and how to start a new tunnel, or use Option A/B below for a permanent URL.
 
 ### Option A — Render Blueprint (recommended for a permanent URL)
 
@@ -388,6 +346,7 @@ All `/api` routes return JSON. Protected routes expect `Authorization: Bearer <t
 ## Troubleshooting
 
 - **`ENOENT: no such file or directory, open '…\package.json'`** — you are running `npm` in the wrong folder. Change to the repo root that directly contains `package.json` (`cd C:\smart-workshop` on this machine), then re-run the command. The GitHub repository already has `package.json` at its root; do not create an extra nested folder when extracting a ZIP.
+- **Public `trycloudflare.com` preview link times out** — quick tunnels can have brief DNS/network hiccups. Retry after a few seconds, confirm the local server answers on `/api/health`, and check that `cloudflared` is running. If the tunnel restarted, use the new URL printed by Cloudflare.
 - **`MONGO_URI is missing`** — create `backend/.env` from `backend/.env.example` and set `MONGO_URI` and `JWT_SECRET`.
 - **`Could not connect to any servers in your MongoDB Atlas cluster`** — your current IP is not whitelisted. Add it under *Atlas → Network Access*, or use a local MongoDB instance. The same applies to your hosting provider's outbound IPs.
 - **`ECONNREFUSED 127.0.0.1:27017`** — local MongoDB is not running. Start the MongoDB service, or switch `MONGO_URI` to Atlas.
