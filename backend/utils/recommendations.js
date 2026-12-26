@@ -3,6 +3,59 @@ const Review = require('../models/Review');
 const Booking = require('../models/Booking');
 
 const DAY = 24 * 60 * 60 * 1000;
+const CARE_CATEGORIES = ['Detailing', 'Protection'];
+
+// Balanced recommendation mix: core care, appearance care and personalization.
+const GROUPS = [
+    ['Maintenance', 'Diagnostics', 'Tires & Alignment'],
+    ['Detailing', 'Protection'],
+    ['Customization']
+];
+
+// Curated copy for the customization studio so each upgrade gets a specific, useful reason.
+const CUSTOMIZATION_REASONS = {
+    'spoilers-body-styling': {
+        label: 'Sharper stance',
+        reason: 'A colour-matched spoiler and body accents give your car a cleaner, sportier presence.'
+    },
+    'infotainment-screen-upgrade': {
+        label: 'Cabin tech upgrade',
+        reason: 'Add wireless CarPlay, Android Auto and reversing-camera support on a factory-fit touchscreen.'
+    },
+    'ambient-lighting-kit': {
+        label: 'Cabin mood upgrade',
+        reason: 'App-controlled ambient lighting with hidden wiring gives every night drive a premium feel.'
+    },
+    'color-swap-wrap': {
+        label: 'New look, no repaint',
+        reason: 'Premium vinyl lets you swap colour while protecting your original paint.'
+    },
+    'led-headlight-upgrade': {
+        label: 'See further',
+        reason: 'A projector-aligned LED conversion for brighter, whiter and safer night driving.'
+    },
+    'window-tint-film': {
+        label: 'Cooler cabin, more privacy',
+        reason: 'Heat-rejecting film cuts glare and UV while giving your car a sleek, private finish.'
+    }
+};
+
+function customizationReason(service) {
+    if (service.slug && CUSTOMIZATION_REASONS[service.slug]) return CUSTOMIZATION_REASONS[service.slug];
+    const name = String(service.name || '').toLowerCase();
+    const match = [
+        [/spoiler|body|styling|\blip\b/, 'spoilers-body-styling'],
+        [/screen|carplay|android auto|infotainment/, 'infotainment-screen-upgrade'],
+        [/ambient|lighting/, 'ambient-lighting-kit'],
+        [/colou?r|wrap/, 'color-swap-wrap'],
+        [/\bled\b|headlight/, 'led-headlight-upgrade'],
+        [/window|tint|film/, 'window-tint-film']
+    ].find(([pattern]) => pattern.test(name));
+    return match ? CUSTOMIZATION_REASONS[match[1]] : {
+        label: 'Make it yours',
+        reason: 'A styling or tech upgrade fitted by our customization specialists to make your car stand out.'
+    };
+}
 
 function reasonFor(service, stats, userHistory, now) {
     const past = userHistory.filter(item =>
@@ -23,7 +76,16 @@ function reasonFor(service, stats, userHistory, now) {
                 : `It has been ${daysSince} days since your last maintenance visit.`
         };
     }
-    if (['Detailing', 'Protection'].includes(service.category) && !past.length) {
+    if (service.category === 'Customization') {
+        if (past.length && daysSince !== null && daysSince <= 30) {
+            return {
+                label: 'Recently upgraded',
+                reason: 'You recently booked this upgrade — try another customization to complete the look.'
+            };
+        }
+        return customizationReason(service);
+    }
+    if (CARE_CATEGORIES.includes(service.category) && !past.length) {
         return {
             label: service.category === 'Protection' ? 'Protect your finish' : 'Elevate your finish',
             reason: service.category === 'Protection'
@@ -95,12 +157,12 @@ async function buildRecommendations(userId, limit = 3) {
 
         if (!userHistory.length) {
             // Cold-start: surface quality and a varied mix of categories.
-            score += service.category === 'Maintenance' ? 8 : 4;
+            score += service.category === 'Maintenance' ? 8 : service.category === 'Customization' ? 6 : 4;
         } else {
             if (!categoriesTried.has(service.category)) score += 20;
             if (!activeServiceIds.has(id)) score += 9;
             if (service.category === 'Maintenance' && (!lastDate || daysSince >= 90)) score += 22;
-            if (['Detailing', 'Protection'].includes(service.category) && !history.length) score += 12;
+            if ([...CARE_CATEGORIES, 'Customization'].includes(service.category) && !history.length) score += 12;
             if (daysSince !== null && daysSince <= 21) score -= 30;
             if (daysSince !== null && daysSince <= 60) score -= 12;
             const hasPending = history.some(item => ['Pending', 'Confirmed', 'In Progress'].includes(item.status));
@@ -112,12 +174,19 @@ async function buildRecommendations(userId, limit = 3) {
 
     scored.sort((a, b) => b.score - a.score || b.stats.avg - a.stats.avg);
 
-    // Prefer category variety in the final picks where scores are close.
     const picks = [];
-    const usedCategories = new Set();
+    // First pass: best pick from each group so every customer sees core care,
+    // appearance care and a customization idea (when those services are available).
+    for (const group of GROUPS) {
+        if (picks.length >= limit) break;
+        const candidate = scored.find(item => !picks.includes(item) && group.includes(item.service.category));
+        if (candidate) picks.push(candidate);
+    }
+    // Then prefer category variety among the highest-scoring remaining services.
+    const usedCategories = new Set(picks.map(item => item.service.category));
     for (const item of scored) {
         if (picks.length >= limit) break;
-        if (!usedCategories.has(item.service.category)) {
+        if (!picks.includes(item) && !usedCategories.has(item.service.category)) {
             picks.push(item);
             usedCategories.add(item.service.category);
         }

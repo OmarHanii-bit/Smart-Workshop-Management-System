@@ -1,9 +1,8 @@
 const express = require('express');
 const Service = require('../models/Service');
 const { protect, opsOnly } = require('../middleware/auth');
+const { CATEGORIES } = require('../utils/categories');
 const router = express.Router();
-
-const CATEGORIES = ['Maintenance', 'Diagnostics', 'Detailing', 'Protection', 'Tires & Alignment'];
 
 router.get('/', async (req, res) => {
     try {
@@ -69,7 +68,7 @@ router.patch('/:id', protect, opsOnly, async (req, res) => {
         if (!Object.keys(allowed).length)
             return res.status(400).json({ message: 'No valid service fields provided' });
 
-        const service = await Service.findByIdAndUpdate(req.params.id, allowed, { new: true, runValidators: true });
+        const service = await Service.findByIdAndUpdate(req.params.id, allowed, { returnDocument: 'after', runValidators: true });
         if (!service) return res.status(404).json({ message: 'Service not found' });
         res.json(service);
     } catch (e) {

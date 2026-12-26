@@ -36,7 +36,7 @@ router.patch('/:id/status', opsOnly, async (req, res) => {
         const payment = await Payment.findByIdAndUpdate(
             req.params.id,
             { paymentStatus: req.body.paymentStatus },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         ).populate({ path: 'booking', populate: [{ path: 'customer', select: 'fullName' }, { path: 'service', select: 'name' }] });
         if (!payment) return res.status(404).json({ message: 'Payment not found' });
 

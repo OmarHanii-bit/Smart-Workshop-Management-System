@@ -91,6 +91,37 @@ const serviceCatalog = [
         name: 'Battery & Electrical Check', slug: 'battery-electrical-check', category: 'Diagnostics',
         description: 'Battery health test, charging system check and diagnostics for lights, sensors and electronics.',
         price: 300, duration: 30, isAvailable: true
+    },
+    // Customization studio — styling, cabin tech, lighting and protection upgrades.
+    {
+        name: 'Spoilers & Body Styling', slug: 'spoilers-body-styling', category: 'Customization',
+        description: 'Sport spoilers, lips and body accents supplied, colour-matched and fitted for a clean, aggressive stance.',
+        price: 4500, duration: 180, isAvailable: true
+    },
+    {
+        name: 'Infotainment Screen Upgrade', slug: 'infotainment-screen-upgrade', category: 'Customization',
+        description: 'Apple CarPlay and Android Auto touchscreen upgrades with reversing camera support, fitted and tested.',
+        price: 6500, duration: 120, isAvailable: true
+    },
+    {
+        name: 'Ambient Lighting Kit', slug: 'ambient-lighting-kit', category: 'Customization',
+        description: 'Custom cabin ambient lighting with app-controlled colours, hidden wiring and a factory-style finish.',
+        price: 2800, duration: 90, isAvailable: true
+    },
+    {
+        name: 'Color Swap & Wrap', slug: 'color-swap-wrap', category: 'Customization',
+        description: 'Full or partial colour-change wrap using premium vinyl, with panel preparation and a gloss or satin finish.',
+        price: 12500, duration: 360, isAvailable: true
+    },
+    {
+        name: 'LED Headlight Upgrade', slug: 'led-headlight-upgrade', category: 'Customization',
+        description: 'High-output LED headlight conversion with projector alignment, beam check and canbus-ready fitting.',
+        price: 3200, duration: 90, isAvailable: true
+    },
+    {
+        name: 'Window Tint & Film', slug: 'window-tint-film', category: 'Customization',
+        description: 'Premium heat-rejection window tint for privacy and UV protection, computer-cut and bubble-free.',
+        price: 2400, duration: 120, isAvailable: true
     }
 ];
 
@@ -105,6 +136,10 @@ const completedHistory = [
     { key: 'hist-tires-laila', customer: 'laila@smartworkshop.test', service: 'tire-rotation-alignment', mechanic: 'youssef@smartworkshop.test', daysAgo: 55, time: '14:00', method: 'Cash', notes: 'Rotated front to rear, four-wheel alignment calibrated.', review: { rating: 4, comment: 'Straight steering and a much quieter ride. Finished right on time.' } },
     { key: 'hist-oil-salma', customer: 'salma@smartworkshop.test', service: 'engine-oil-filter-change', mechanic: 'mechanic@smartworkshop.test', daysAgo: 110, time: '15:00', method: 'Cash', notes: 'Routine oil and filter service. No leaks detected.', review: { rating: 4, comment: 'Consistent, honest service. They showed me the old filter and checked everything.' } },
     { key: 'hist-battery-ahmed', customer: 'ahmed@smartworkshop.test', service: 'battery-electrical-check', mechanic: 'mechanic@smartworkshop.test', daysAgo: 90, time: '16:00', method: 'Cash', notes: 'Battery tested at 88% health. Terminals cleaned.', review: { rating: 5, comment: 'Battery tested, terminals cleaned and charging system checked in half an hour.' } },
+    // Customization studio history so the new services carry verified ratings and demand.
+    { key: 'hist-ambient-salma', customer: 'salma@smartworkshop.test', service: 'ambient-lighting-kit', mechanic: 'youssef@smartworkshop.test', daysAgo: 21, time: '11:00', method: 'InstaPay', notes: 'Fibre-optic ambient strips fitted to doors and footwells. App pairing and colour scenes tested.', review: { rating: 5, comment: 'The ambient lighting completely changes the cabin at night. Clean install with no visible wires.' } },
+    { key: 'hist-led-ahmed', customer: 'ahmed@smartworkshop.test', service: 'led-headlight-upgrade', mechanic: 'mechanic@smartworkshop.test', daysAgo: 33, time: '13:00', method: 'Cash', notes: 'LED projectors fitted, beam pattern aligned and canbus modules checked.', review: { rating: 5, comment: 'Night driving feels so much safer now. Crisp white beam with no warnings on the dash.' } },
+    { key: 'hist-wrap-laila', customer: 'laila@smartworkshop.test', service: 'color-swap-wrap', mechanic: 'youssef@smartworkshop.test', daysAgo: 48, time: '10:00', method: 'InstaPay', notes: 'Full satin wrap in glacier blue. Panels decontaminated and edges post-heated.', review: { rating: 4, comment: 'The satin colour swap looks stunning and the finish has held up beautifully.' } },
     // Deliberately left unreviewed so the demo customer can test the ratings flow.
     { key: 'hist-diag-omar', customer: 'customer@smartworkshop.test', service: 'full-vehicle-diagnostic', mechanic: 'mechanic@smartworkshop.test', daysAgo: 4, time: '09:00', method: 'Cash', notes: 'Health check completed. All major systems within specification.', review: null }
 ];
@@ -113,7 +148,8 @@ const upcomingBookings = [
     { key: 'up-ceramic-omar', customer: 'customer@smartworkshop.test', service: 'ceramic-coating', mechanic: 'mechanic@smartworkshop.test', daysFromNow: 2, time: '10:00', method: 'Cash', status: 'Confirmed', notes: 'Customer requested extra attention to the front bumper.' },
     { key: 'up-brakes-omar', customer: 'customer@smartworkshop.test', service: 'brake-inspection-service', mechanic: null, daysFromNow: 5, time: '14:00', method: 'InstaPay', status: 'Pending', notes: '' },
     { key: 'up-detail-salma', customer: 'salma@smartworkshop.test', service: 'premium-interior-detailing', mechanic: 'youssef@smartworkshop.test', daysFromNow: 3, time: '11:30', method: 'Cash', status: 'Confirmed', notes: 'Child seat anchors to be cleaned.' },
-    { key: 'up-diag-ahmed', customer: 'ahmed@smartworkshop.test', service: 'full-vehicle-diagnostic', mechanic: null, daysFromNow: 1, time: '15:00', method: 'Vodafone Cash', status: 'Pending', notes: '' }
+    { key: 'up-diag-ahmed', customer: 'ahmed@smartworkshop.test', service: 'full-vehicle-diagnostic', mechanic: null, daysFromNow: 1, time: '15:00', method: 'Vodafone Cash', status: 'Pending', notes: '' },
+    { key: 'up-tint-laila', customer: 'laila@smartworkshop.test', service: 'window-tint-film', mechanic: 'youssef@smartworkshop.test', daysFromNow: 4, time: '14:00', method: 'Vodafone Cash', status: 'Confirmed', notes: 'Rear glass and side windows, 35% heat-rejection film requested.' }
 ];
 
 async function seed() {
@@ -132,7 +168,8 @@ async function seed() {
     const userByEmail = new Map((await User.find({ email: { $in: accounts.map(a => a.email) } })).map(user => [user.email, user]));
 
     // 2. Services (migrate non-Latin legacy service records first, then upsert English catalog)
-    const legacyDocs = await Service.find({ name: { $regex: /[\u0600-\u06FF]/ } });
+    // Filter in JavaScript: MongoDB's PCRE2 engine rejects JavaScript `\u` escapes in regexes.
+    const legacyDocs = (await Service.find({})).filter(doc => /[\u0600-\u06FF]/.test(doc.name || ''));
     for (const doc of legacyDocs) {
         const match = legacyServices.find(item => item.price === doc.price && item.duration === doc.duration) || legacyServices[0];
         await Service.updateOne({ _id: doc._id }, { $set: match.service });
@@ -165,12 +202,12 @@ async function seed() {
                 },
                 $setOnInsert: { seedKey: item.key }
             },
-            { upsert: true, new: true, setDefaultsOnInsert: true }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
         );
         await Payment.findOneAndUpdate(
             { booking: booking._id },
             { $set: { amount: service.price, paymentMethod: item.method, paymentStatus: 'Paid' } },
-            { upsert: true, new: true, setDefaultsOnInsert: true }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
         );
         // Spread historical payments across months so revenue charts tell a realistic story.
         await Payment.collection.updateOne(
@@ -181,7 +218,7 @@ async function seed() {
             await Review.findOneAndUpdate(
                 { booking: booking._id },
                 { $set: { customer: customer._id, service: service._id, rating: item.review.rating, comment: item.review.comment } },
-                { upsert: true, new: true, setDefaultsOnInsert: true }
+                { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
             );
             await Review.collection.updateOne(
                 { booking: booking._id },
@@ -213,12 +250,12 @@ async function seed() {
                 },
                 $setOnInsert: { seedKey: item.key }
             },
-            { upsert: true, new: true, setDefaultsOnInsert: true }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
         );
         await Payment.findOneAndUpdate(
             { booking: booking._id },
             { $set: { amount: service.price, paymentMethod: item.method, paymentStatus: 'Pending' } },
-            { upsert: true, new: true, setDefaultsOnInsert: true }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
         );
         return booking;
     }

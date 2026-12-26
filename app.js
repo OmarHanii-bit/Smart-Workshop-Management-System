@@ -63,7 +63,7 @@ const NAV = {
 const PAGE_META = {
     home: ['Home', 'Your car care at a glance'],
     overview: ['Operations overview', 'Live workshop performance and priorities'],
-    services: ['Services', 'Maintenance, diagnostics, detailing and protection'],
+    services: ['Services', 'Maintenance, diagnostics, detailing, protection and customization'],
     book: ['Book a service', 'Pick a date, time and payment method'],
     bookings: ['Bookings', 'Appointments, assignments and service status'],
     jobs: ['My jobs', 'Assigned work, notes and progress'],
@@ -74,7 +74,7 @@ const PAGE_META = {
     account: ['Account', 'Profile, security and account removal']
 };
 
-const CATEGORIES = ['Maintenance', 'Diagnostics', 'Detailing', 'Protection', 'Tires & Alignment'];
+const CATEGORIES = ['Maintenance', 'Diagnostics', 'Detailing', 'Protection', 'Tires & Alignment', 'Customization'];
 const STATUSES = ['Pending', 'Confirmed', 'In Progress', 'Completed', 'Cancelled'];
 const TRANSITIONS = {
     Pending: ['Confirmed', 'Cancelled'],
@@ -155,7 +155,13 @@ const FALLBACK_SERVICES = [
     { _id: 'fb-paint', name: 'Paint Correction & Polish', category: 'Detailing', description: 'Machine polishing that removes swirl marks and light scratches to restore depth and clarity.', price: 2200, duration: 180, isAvailable: true },
     { _id: 'fb-tires', name: 'Tire Rotation & Alignment', category: 'Tires & Alignment', description: 'Four-wheel alignment and tire rotation for even wear, stable handling and a quieter ride.', price: 700, duration: 60, isAvailable: true },
     { _id: 'fb-ac', name: 'AC Performance Service', category: 'Maintenance', description: 'Refrigerant check, cabin filter replacement and full airflow performance tuning.', price: 850, duration: 60, isAvailable: true },
-    { _id: 'fb-battery', name: 'Battery & Electrical Check', category: 'Diagnostics', description: 'Battery health test, charging system check and diagnostics for lights, sensors and electronics.', price: 300, duration: 30, isAvailable: true }
+    { _id: 'fb-battery', name: 'Battery & Electrical Check', category: 'Diagnostics', description: 'Battery health test, charging system check and diagnostics for lights, sensors and electronics.', price: 300, duration: 30, isAvailable: true },
+    { _id: 'fb-spoilers', name: 'Spoilers & Body Styling', category: 'Customization', description: 'Sport spoilers, lips and body accents supplied, colour-matched and fitted for a clean, aggressive stance.', price: 4500, duration: 180, isAvailable: true },
+    { _id: 'fb-screen', name: 'Infotainment Screen Upgrade', category: 'Customization', description: 'Apple CarPlay and Android Auto touchscreen upgrades with reversing camera support, fitted and tested.', price: 6500, duration: 120, isAvailable: true },
+    { _id: 'fb-ambient', name: 'Ambient Lighting Kit', category: 'Customization', description: 'Custom cabin ambient lighting with app-controlled colours, hidden wiring and a factory-style finish.', price: 2800, duration: 90, isAvailable: true },
+    { _id: 'fb-wrap', name: 'Color Swap & Wrap', category: 'Customization', description: 'Full or partial colour-change wrap using premium vinyl, with panel preparation and a gloss or satin finish.', price: 12500, duration: 360, isAvailable: true },
+    { _id: 'fb-led', name: 'LED Headlight Upgrade', category: 'Customization', description: 'High-output LED headlight conversion with projector alignment, beam check and canbus-ready fitting.', price: 3200, duration: 90, isAvailable: true },
+    { _id: 'fb-tint', name: 'Window Tint & Film', category: 'Customization', description: 'Premium heat-rejection window tint for privacy and UV protection, computer-cut and bubble-free.', price: 2400, duration: 120, isAvailable: true }
 ];
 
 function fallbackReviews() {
@@ -326,7 +332,7 @@ function roleBadge(role) {
 }
 
 function serviceIcon(category) {
-    return { Maintenance: 'wrench', Diagnostics: 'activity', Detailing: 'sparkles', Protection: 'shield', 'Tires & Alignment': 'disc' }[category] || 'wrench';
+    return { Maintenance: 'wrench', Diagnostics: 'activity', Detailing: 'sparkles', Protection: 'shield', 'Tires & Alignment': 'disc', Customization: 'sliders' }[category] || 'wrench';
 }
 
 function categoryClass(category) {
@@ -659,7 +665,7 @@ function renderLanding() {
                 <div class="hero-copy">
                     <span class="eyebrow"><i class="pulse-dot"></i> NEW CARE CAR REPAIR SHOP · SMART WORKSHOP</span>
                     <h1>Car repair,<br><span class="grad-text">engineered around you.</span></h1>
-                    <p class="hero-lead">From precision diagnostics to showroom-grade detailing — book in minutes, follow every step in real time, and let our Gemini-powered assistant guide your next service.</p>
+                    <p class="hero-lead">From precision diagnostics to showroom-grade detailing and bespoke customization — book in minutes, follow every step in real time, and let our Gemini-powered assistant guide your next service.</p>
                     <div class="hero-actions">
                         <button class="btn btn-primary btn-lg" data-action="open-auth" data-mode="register" data-role="Customer">Book your first service ${icon('arrow-right')}</button>
                         <a class="btn btn-glass btn-lg" href="#services">${icon('grid')} Explore services</a>
@@ -720,7 +726,7 @@ function renderLanding() {
                         <span class="eyebrow">WHAT WE DO</span>
                         <h2>Dealer-level care.<br>Without the dealer wait.</h2>
                     </div>
-                    <p>Every job starts with a clear diagnosis and ends with a digital report. Choose a service, pick your slot and follow the work from request to finish.</p>
+                    <p>Every job starts with a clear diagnosis and ends with a digital report. From routine care to spoilers, ambient lighting, LED headlights, screens, window tint and full colour swaps — pick your slot and follow the work from request to finish.</p>
                 </div>
                 <div class="chip-row" id="landing-cat-chips">
                     ${landingCategories().map(category => `<button class="chip ${state.landingServiceFilter === category ? 'is-active' : ''}" data-action="landing-filter" data-filter="${esc(category)}">${esc(category)}</button>`).join('')}
@@ -892,11 +898,11 @@ function renderLanding() {
                         <span class="feature-icon">${icon('sparkles')}</span>
                         <span class="eyebrow">SMART RECOMMENDATIONS</span>
                         <h3>Personal picks, not guesswork.</h3>
-                        <p>Our recommendation engine scores available services against your service history, maintenance intervals, verified ratings and current demand — then explains exactly why each pick is there.</p>
+                        <p>Our recommendation engine scores available services against your service history, maintenance intervals, verified ratings and current demand — balancing core care, detailing and a customization upgrade, then explaining exactly why each pick is there.</p>
                         <div class="reco-steps">
                             <span><b>01</b> Service history</span>
                             <span><b>02</b> Ratings & demand</span>
-                            <span><b>03</b> Explained shortlist</span>
+                            <span><b>03</b> Core, care & customization</span>
                         </div>
                         <button class="btn btn-primary" data-action="open-auth" data-mode="register" data-role="Customer">Get your picks ${icon('arrow-right')}</button>
                     </div>
@@ -1893,7 +1899,12 @@ function slotInfo(time, service) {
         const now = new Date();
         past = start <= now.getHours() * 60 + now.getMinutes();
     }
-    return { occupied, past, disabled: occupied || past };
+    // Opening hours: Sat–Thu 9:00 AM–8:00 PM, Fri 1:00–8:00 PM; the job must finish by 8:00 PM.
+    const day = new Date(`${state.booking.date}T00:00:00`).getDay();
+    const opensAt = day === 5 ? 13 * 60 : 9 * 60;
+    const closedEarly = start < opensAt;
+    const endsLate = end > 20 * 60;
+    return { occupied, past, closedEarly, endsLate, disabled: occupied || past || closedEarly || endsLate };
 }
 
 function slotsBlock(service) {
@@ -1911,13 +1922,17 @@ function slotsBlock(service) {
         ${SLOT_TIMES.map(time => {
             const info = slotInfo(time, service);
             const selected = booking.time === time;
-            const label = info.occupied ? 'Booked' : info.past ? 'Passed' : '';
+            const label = info.occupied ? 'Booked'
+                : info.past ? 'Passed'
+                    : info.closedEarly ? 'Opens 1 PM'
+                        : info.endsLate ? 'Too late'
+                            : '';
             return `<button type="button" class="slot-btn ${selected ? 'is-active' : ''}" data-action="pick-slot" data-time="${time}" ${info.disabled ? 'disabled' : ''}>
                 <span>${time}</span>${label ? `<small>${label}</small>` : ''}
             </button>`;
         }).join('')}
     </div>
-    <p class="field-hint">${icon('info')} Slots run from 9:00 AM. Jobs longer than 60 minutes block overlapping slots automatically.</p>`;
+    <p class="field-hint">${icon('info')} Open Sat–Thu 9:00 AM–8:00 PM, Fri 1:00–8:00 PM. Jobs must finish by 8:00 PM; overlapping bookings are blocked automatically.</p>`;
 }
 
 function viewBook() {

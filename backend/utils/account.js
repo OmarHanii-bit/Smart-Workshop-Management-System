@@ -20,9 +20,9 @@ async function deleteOwnAccount(user) {
     const userId = user._id;
 
     if (user.role === 'Admin') {
-        const remainingAdmins = await User.countDocuments({ role: 'Admin', _id: { $ne: userId } });
+        const remainingAdmins = await User.countDocuments({ role: 'Admin', status: 'Active', _id: { $ne: userId } });
         if (remainingAdmins === 0) {
-            throw new AccountError('The last administrator account cannot be deleted. Promote another admin first.', 409);
+            throw new AccountError('The last active administrator account cannot be deleted. Promote another admin first.', 409);
         }
     }
 
@@ -35,20 +35,28 @@ async function deleteOwnAccount(user) {
         ]);
         await Booking.deleteMany({ customer: userId });
     } else if (user.role === 'Mechanic') {
-        const activeJobs = await Booking.countDocuments({
+        // Release every unfinished job (including pending requests) so ops can reassign it.
+        const openJobs = await Booking.find({
             mechanic: userId,
-            status: { $in: ['Confirmed', 'In Progress'] }
-        });
-        await Booking.updateMany(
-            { mechanic: userId, status: { $in: ['Confirmed', 'In Progress'] } },
-            { $set: { mechanic: null }, $push: { notes: '\n[System] Mechanic account removed — reassignment required.' } }
-        );
+            status: { $in: ['Pending', 'Confirmed', 'In Progress'] }
+        }).select('notes');
+        const activeJobs = openJobs.length;
+        const systemNote = '[System] Mechanic account removed — reassignment required.';
+        for (const job of openJobs) {
+            // notes is a plain string, so append manually (keeps existing notes and the 1,200-char limit).
+            const existing = (job.notes || '').trim();
+            const combined = existing ? `${existing}\n${systemNote}` : systemNote;
+            await Booking.updateOne(
+                { _id: job._id },
+                { $set: { mechanic: null, notes: combined.slice(-1200) } }
+            );
+        }
         await Notification.deleteMany({ user: userId });
         if (activeJobs > 0) {
             await notifyRoles(['Admin', 'Manager'], {
                 type: 'job',
                 title: 'Mechanic account removed',
-                message: `${user.fullName} was removed from the team. ${activeJobs} active job${activeJobs === 1 ? '' : 's'} need reassignment.`,
+                message: `${user.fullName} was removed from the team. ${activeJobs} open job${activeJobs === 1 ? '' : 's'} need${activeJobs === 1 ? 's' : ''} reassignment.`,
                 link: 'bookings'
             });
         }

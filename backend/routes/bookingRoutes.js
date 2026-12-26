@@ -84,9 +84,12 @@ router.post('/', allow('Customer'), async (req, res) => {
         const requestedStart = minutesFromTime(time);
         const requestedEnd = requestedStart + service.duration;
         // Opening hours: Saturday–Thursday 9:00 AM–8:00 PM, Friday 1:00–8:00 PM.
+        // The whole service must finish by closing time.
         const opensAt = appointmentDate.getUTCDay() === 5 ? 13 * 60 : 9 * 60;
-        if (requestedStart < opensAt || requestedStart >= 20 * 60) {
-            return res.status(400).json({ message: 'Choose a start time within opening hours (Sat–Thu 9:00 AM–8:00 PM, Fri 1:00–8:00 PM)' });
+        if (requestedStart < opensAt || requestedEnd > 20 * 60) {
+            return res.status(400).json({
+                message: 'Choose a time that fits opening hours and finishes by 8:00 PM (Sat–Thu 9:00 AM–8:00 PM, Fri 1:00–8:00 PM)'
+            });
         }
         const existing = await Booking.find({ appointmentDate, status: { $in: ['Pending', 'Confirmed', 'In Progress'] } })
             .populate('service', 'duration')

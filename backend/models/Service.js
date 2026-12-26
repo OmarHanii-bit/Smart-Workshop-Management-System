@@ -1,11 +1,12 @@
 const mongoose = require('mongoose');
+const { CATEGORIES } = require('../utils/categories');
 
 const serviceSchema = new mongoose.Schema({
     name: { type: String, required: true, trim: true, maxlength: 120 },
     slug: { type: String, unique: true, sparse: true, lowercase: true, trim: true },
     category: {
         type: String,
-        enum: ['Maintenance', 'Diagnostics', 'Detailing', 'Protection', 'Tires & Alignment'],
+        enum: CATEGORIES,
         default: 'Maintenance'
     },
     description: { type: String, required: true, trim: true, maxlength: 600 },
